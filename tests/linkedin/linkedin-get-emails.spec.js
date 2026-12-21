@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
@@ -1243,6 +1243,9 @@ async function createExcelFile() {
 
 test('LinkedIn Hiring Post Extractor', async ({ page }) => {
 
+    // Login approval, scrolling and expanding posts take several minutes
+    test.setTimeout(15 * 60 * 1000);
+
     // ============================================================
     // CONFIG
     // ============================================================
@@ -1281,73 +1284,79 @@ test('LinkedIn Hiring Post Extractor', async ({ page }) => {
     console.log('Output:', OUTPUT_FILE);
 
     // ============================================================
-    // 1. LOGIN
+    // 1. LOGIN (reuses the saved session when possible)
     // ============================================================
+
+    const AUTH_FILE = path.resolve(process.cwd(), 'linkedin-auth.json');
+
+    // LinkedIn sets the "li_at" cookie only after login is complete
+    const hasSessionCookie = async () =>
+        (await page.context().cookies('https://www.linkedin.com'))
+            .some(cookie => cookie.name === 'li_at');
+
+    if (fs.existsSync(AUTH_FILE)) {
+        const saved = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));
+        await page.context().addCookies(saved.cookies);
+    }
 
     console.log('\n[1] Opening LinkedIn...');
 
-    await page.goto(
-        'https://www.linkedin.com/login/',
-        {
-            waitUntil: 'domcontentloaded',
-            timeout: 60000
-        }
-    );
+    await page.goto('https://www.linkedin.com/feed/', {
+        waitUntil: 'domcontentloaded',
+        timeout: 60000
+    });
 
     await page.waitForTimeout(3000);
 
-    console.log('[2] Logging in...');
+    if (page.url().includes('/feed') && await hasSessionCookie()) {
 
-    await page.getByRole('textbox', {
-        name: 'Email or phone'
-    }).fill(LINKEDIN_EMAIL);
+        console.log('[2] Already logged in (saved session).');
 
-    await page.getByRole('textbox', {
-        name: 'Password'
-    }).fill(LINKEDIN_PASSWORD);
+    } else {
 
-    await page.getByRole('button', {
-        name: 'Sign in',
-        exact: true
-    }).click();
+        console.log('[2] Logging in...');
 
-    await page.waitForTimeout(5000);
+        // Remove any expired session before signing in again
+        await page.context().clearCookies();
 
-    console.log(
-        'Current URL:',
-        page.url()
-    );
+        await page.goto('https://www.linkedin.com/login/', {
+            waitUntil: 'domcontentloaded',
+            timeout: 60000
+        });
 
-    // ============================================================
-    // 2. HANDLE LINKEDIN VERIFICATION
-    // ============================================================
+        await page.getByRole('textbox', {
+            name: 'Email or phone'
+        }).fill(LINKEDIN_EMAIL);
 
-    if (
-        page.url().includes('checkpoint') ||
-        page.url().includes('challenge')
-    ) {
+        await page.getByRole('textbox', {
+            name: 'Password'
+        }).fill(LINKEDIN_PASSWORD);
 
-        console.log('\n========================================');
-        console.log('LINKEDIN VERIFICATION REQUIRED');
-        console.log('========================================');
+        await page.getByRole('button', {
+            name: 'Sign in',
+            exact: true
+        }).click();
 
         console.log(
-            'Complete the verification manually in the browser.'
+            'Approve the sign-in on your mobile (waiting up to 3 minutes)...'
         );
 
-        // await page.pause();
-        if (!process.env.CI) {
-            await page.pause();
-        }
+        // Stay on this page until LinkedIn confirms the login
+        await expect.poll(hasSessionCookie, {
+            message: 'LinkedIn login was not completed within 3 minutes',
+            timeout: 180000,
+            intervals: [2000]
+        }).toBe(true);
 
-        // Wait after manual verification
-        await page.waitForTimeout(3000);
+        // Let LinkedIn finish its own redirect
+        await page.waitForTimeout(5000);
 
-        console.log(
-            'After verification URL:',
-            page.url()
-        );
+        console.log('Login successful.');
     }
+
+    await page.context().storageState({ path: AUTH_FILE });
+
+    console.log('Current URL:', page.url());
 
     // ============================================================
     // 3. SEARCH POSTS
@@ -1522,7 +1531,7 @@ try {
             1500
         );
 
-        await page.waitForTimeout(3000);
+        await page.waitForTimeout(9000);
 
         console.log(
             `Scroll ${i + 1}/5 completed`
