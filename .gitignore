@@ -1,9 +1,31 @@
 
 # Playwright
 .env
+.env.*
+!.env.example
 node_modules/
 /test-results/
 /playwright-report/
+/playwright-reports/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/.playwright/.auth/
+
+# Authentication and browser sessions
+linkedin-auth.json
+/.naukri-profile/
+/naukri-profile/
+naukri-profile/
+**/*storageState*.json
+**/*-storage-state.json
+
+# Playwright MCP artifacts
+/.playwright-mcp/
+
+# Logs and runtime artifacts
+*.log
+**/*.trace
+**/*.trace.zip
+**/traces/
+/tests/screenshot/
