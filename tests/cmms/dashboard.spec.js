@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { DashboardPage } = require('../../pages/cmms/DashboardPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS dashboard', () => {
+test.describe('CMMS dashboard', { tag: ['@cmms', '@dashboard', '@readonly', '@regression'] }, () => {
     let dashboardPage;
 
     test.beforeEach(async ({ page }) => {
@@ -19,7 +19,7 @@ test.describe('CMMS dashboard', () => {
         });
     });
 
-    test('Displays dashboard sections and plant health KPIs', async () => {
+    test('Displays dashboard sections and plant health KPIs', { tag: ['@smoke', '@sanity', '@crossbrowser'] }, async () => {
         await expect(dashboardPage.needsAttentionHeading).toBeVisible();
         await expect(dashboardPage.plantPerformanceHeading).toBeVisible();
         await expect(dashboardPage.plantHealthHeading).toBeVisible();

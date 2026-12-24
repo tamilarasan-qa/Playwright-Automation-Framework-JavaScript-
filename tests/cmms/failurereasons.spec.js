@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { FailureReasonsPage } = require('../../pages/cmms/FailureReasonsPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS Failure Reasons (read-only)', () => {
+test.describe('CMMS Failure Reasons (read-only)', { tag: ['@cmms', '@failurereasons', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 90000 });
 
     let failureReasonsPage;
@@ -34,7 +34,7 @@ test.describe('CMMS Failure Reasons (read-only)', () => {
         }
     });
 
-    test('FR001-FR005: verifies listing, heading, description, and columns', async () => {
+    test('FR001-FR005: verifies listing, heading, description, and columns', { tag: ['@smoke', '@sanity'] }, async () => {
         await expect(failureReasonsPage.heading).toBeVisible();
         await expect(failureReasonsPage.description).toBeVisible();
         await expect(failureReasonsPage.importButton).toBeVisible();

@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { PartsPage } = require('../../pages/cmms/PartsPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS parts', () => {
+test.describe('CMMS parts', { tag: ['@cmms', '@parts', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 90000 });
 
     let partsPage;
@@ -23,15 +23,15 @@ test.describe('CMMS parts', () => {
         await partsPage.navigateToParts();
     });
 
-    test('Displays the parts listing, columns, and page-size choices', async ({ page }) => {
+    test('Displays the parts listing, columns, and page-size choices', { tag: ['@smoke', '@sanity'] }, async ({ page }) => {
         await expect(partsPage.partsHeading).toContainText(/\d+ records/);
         await expect(partsPage.partsTable).toBeVisible();
 
         for (const header of [
-            '#Part',
+            'Sl. No.',
             'Name',
-            'Facility',
-            'Store/Part Location',
+            'SKU',
+            'Store',
             'Available',
             'Min. Count',
             'Cost/Unit',
@@ -57,7 +57,7 @@ test.describe('CMMS parts', () => {
         const initialHeading = await partsPage.partsHeading.innerText();
         await partsPage.searchParts(`pw-no-match-${Date.now()}`);
 
-        await expect(partsPage.partsHeading).toHaveText(/^Parts \(0 records\)$/);
+        await expect(partsPage.partsHeading).toHaveText(/^Spare Parts \(0 records\)$/);
         await expect(partsPage.partsTable.getByRole('row')).toHaveCount(1);
 
         await partsPage.searchInput.clear();
@@ -72,10 +72,10 @@ test.describe('CMMS parts', () => {
     test('Lists available columns in the column chooser', async ({ page }) => {
         await partsPage.openColumnChooser();
         for (const column of [
-            '#Part',
+            'Sl. No.',
             'Name',
-            'Facility',
-            'Store/Part Location',
+            'SKU',
+            'Store',
             'Available',
             'Min. Count',
             'Cost/Unit'
@@ -91,7 +91,7 @@ test.describe('CMMS parts', () => {
         })).toBeVisible();
     });
 
-    test('Moves through the unsaved part wizard and checks the count boundary', async () => {
+    test('Moves through the unsaved part wizard and checks the count boundary', async ({ page }) => {
         await partsPage.openNewPartForm();
         await expect(partsPage.partNameInput).toBeVisible();
 
@@ -109,7 +109,12 @@ test.describe('CMMS parts', () => {
         await expect(partsPage.qrCodeInput).toBeVisible();
 
         await partsPage.nextStepButton.click();
-        await expect(partsPage.facilitySelector).toBeVisible();
+        if (await partsPage.facilitySelector.count()) {
+            await expect(partsPage.facilitySelector).toBeVisible();
+        } else {
+            await expect(page.getByText('No facilities found.', { exact: true }))
+                .toBeVisible();
+        }
         await expect(partsPage.createPartButton).toBeVisible();
     });
 });

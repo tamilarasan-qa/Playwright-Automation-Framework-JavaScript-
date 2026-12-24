@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { LoginPage } = require('../../pages/cmms/LoginPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS login', () => {
+test.describe('CMMS login', { tag: ['@cmms', '@login', '@readonly', '@regression'] }, () => {
     let loginPage;
 
     test.beforeEach(async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('CMMS login', () => {
         await loginPage.navigate(testData.baseUrl);
     });
 
-    test('Loads the login page and shows the sign-in form', async () => {
+    test('Loads the login page and shows the sign-in form', { tag: ['@smoke', '@sanity', '@crossbrowser'] }, async () => {
         await expect(loginPage.welcomeText).toBeVisible();
         await expect(loginPage.emailInput).toBeVisible();
         await expect(loginPage.passwordInput).toBeVisible();
@@ -96,7 +96,7 @@ test.describe('CMMS login', () => {
         await expect(loginPage.signUpLink).toBeVisible();
     });
 
-    test('Signs in with credentials from the configured environment', async ({ page }) => {
+    test('Signs in with credentials from the configured environment', { tag: ['@smoke', '@sanity', '@crossbrowser'] }, async ({ page }) => {
         await loginPage.login(
             testData.credentials.email,
             testData.credentials.password

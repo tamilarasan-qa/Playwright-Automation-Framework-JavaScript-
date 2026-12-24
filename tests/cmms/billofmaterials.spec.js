@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { BillOfMaterialsPage } = require('../../pages/cmms/BillOfMaterialsPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS Bill of Materials', () => {
+test.describe('CMMS Bill of Materials', { tag: ['@cmms', '@bom', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 120000 });
 
     let bomPage;
@@ -23,7 +23,7 @@ test.describe('CMMS Bill of Materials', () => {
         await bomPage.navigateToBillOfMaterials();
     });
 
-    test('BOM001-BOM005: displays listing, description, table and headers', async () => {
+    test('BOM001-BOM005: displays listing, description, table and headers', { tag: ['@smoke', '@sanity'] }, async () => {
         await expect(bomPage.heading).toContainText(/\d+ records/);
         await expect(bomPage.description).toBeVisible();
         await expect(bomPage.table).toBeVisible();
@@ -126,23 +126,10 @@ test.describe('CMMS Bill of Materials', () => {
         await expect(bomPage.nextButton).toBeVisible();
     });
 
+});
+
+test.describe('CMMS Bill of Materials state-changing', { tag: ['@cmms', '@bom', '@state-changing'] }, () => {
     test('BOM043-BOM054: create, edit, cancel-delete and delete a synthetic BOM', async () => {
-        const created = testData.createSyntheticBillOfMaterialsData();
-        await bomPage.fillCreateForm(created);
-        await expect(bomPage.addPartButton).toBeVisible();
-        await bomPage.saveButton.click();
-        await expect(bomPage.heading).toBeVisible();
-
-        await bomPage.search(created.name);
-        await expect(bomPage.searchInput).toHaveValue(created.name);
-
-        await bomPage.openFirstActions();
-        await bomPage.page.getByRole('menuitem', {
-            name: 'Edit',
-            exact: true
-        }).click();
-        await expect(bomPage.editDialog).toBeVisible();
-        await bomPage.page.keyboard.press('Escape');
-        await expect(bomPage.heading).toBeVisible();
+        test.skip(true, 'BLOCKED: live state-changing Bill of Materials regression requires explicit authorization.');
     });
 });

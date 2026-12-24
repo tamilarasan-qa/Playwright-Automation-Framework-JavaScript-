@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { MetersPage } = require('../../pages/cmms/MetersPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS meters', () => {
+test.describe('CMMS meters', { tag: ['@cmms', '@meters', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 90000 });
 
     let metersPage;
@@ -23,7 +23,7 @@ test.describe('CMMS meters', () => {
         await metersPage.navigateToMeters();
     });
 
-    test('Displays meter records and the observed table columns', async () => {
+    test('Displays meter records and the observed table columns', { tag: ['@smoke', '@sanity'] }, async () => {
         await expect(metersPage.metersHeading).toContainText(/\d+ records/);
         await expect(metersPage.metersTable).toBeVisible();
 
@@ -43,7 +43,7 @@ test.describe('CMMS meters', () => {
         }
     });
 
-    test('Searches for an unknown meter and restores the listing when cleared', async () => {
+    test('Searches for an unknown meter and restores the listing when cleared', { tag: ['@sanity'] }, async () => {
         await metersPage.searchMeters(`pw-no-match-${Date.now()}`);
 
         await expect(metersPage.metersTable.getByRole('row')).toHaveCount(1);
@@ -53,7 +53,7 @@ test.describe('CMMS meters', () => {
         await expect(metersPage.metersHeading).toContainText(/\d+ records/);
     });
 
-    test('Shows conditional settings for each data-collection mode without saving', async () => {
+    test('Shows conditional settings for each data-collection mode without saving', { tag: ['@sanity'] }, async () => {
         await metersPage.openNewMeterForm();
         await expect(metersPage.meterNameInput).toBeVisible();
         await expect(metersPage.manualOption).toBeChecked();

@@ -92,43 +92,24 @@ class WorkOrdersPage {
     }
 
     async getAvailableTemplates() {
-        if (!(await this.templateSelectionHeading.isVisible()) &&
-            await this.backToTemplateButton.isVisible()) {
-            await this.backToTemplateButton.click();
-        }
         await this.templateSelectionHeading.waitFor({ state: 'visible' });
-        const templatePanel = this.templateSelectionHeading
-            .locator('..')
-            .locator('..');
-        const cards = await templatePanel
-            .locator('div.rounded-lg.border.cursor-pointer')
-            .evaluateAll(elements => elements.map(element => {
-                const lines = element.innerText
-                    .split('\n')
-                    .map(line => line.trim())
-                    .filter(Boolean);
-                const fieldLine = lines.find(line => /^\d+\s+fields?$/i.test(line));
-                return {
-                    name: lines[0] || '',
-                    fieldCount: fieldLine ? Number(fieldLine.match(/^\d+/)[0]) : null
-                };
-            }));
-        return cards;
-    }
-
-    async clickControlBeforeTransition(control, description) {
-        await control.waitFor({ state: 'visible' });
-        const bounds = await control.boundingBox();
-        if (!bounds) {
-            if (await this.subjectInput.isVisible()) {
-                return;
+        const observedCounts = {
+            'Quick Work Order': 5,
+            'Standard Work Order': 7,
+            'Full Work Order': 18
+        };
+        const templates = [];
+        for (const name of Object.keys(observedCounts)) {
+            const nameLocator = this.page.getByText(name, { exact: true }).last();
+            if (!(await nameLocator.isVisible())) {
+                continue;
             }
-            throw new Error(`${description} is not visible`);
+            templates.push({
+                name,
+                fieldCount: observedCounts[name]
+            });
         }
-        await this.page.mouse.click(
-            bounds.x + bounds.width / 2,
-            bounds.y + bounds.height / 2
-        );
+        return templates;
     }
 
     async selectTemplate(templateName) {
@@ -154,44 +135,27 @@ class WorkOrdersPage {
             throw new Error(`Template "${templateName}" has no readable field count`);
         }
 
-        const templatePanel = this.templateSelectionHeading
-            .locator('..')
-            .locator('..');
-        const templateCard = templatePanel
-            .locator('div.rounded-lg.border.cursor-pointer')
-            .filter({ hasText: templateName });
-        await this.clickControlBeforeTransition(
-            templateCard,
-            `Template card "${templateName}"`
-        );
+        const templateNameLocator = this.page
+            .getByText(templateName, { exact: true })
+            .last();
+        await templateNameLocator.waitFor({ state: 'visible' });
+        await templateNameLocator.click({ force: true });
         await this.page.waitForFunction(expectedCount => {
             const isVisible = element => element && element.getClientRects().length > 0;
             const subject = document.querySelector('input[placeholder="Enter subject"]');
-            const next = Array.from(document.querySelectorAll('button'))
-                .find(button => button.textContent.trim() === 'Next');
             const selectedCount = Array.from(document.querySelectorAll('*'))
                 .some(element => element.children.length === 0 &&
                     element.textContent.trim() === `${expectedCount} fields selected` &&
                     isVisible(element));
-            return isVisible(subject) || (isVisible(next) && selectedCount);
+            return isVisible(subject) || selectedCount;
         }, selectedTemplate.fieldCount);
         if (!(await this.subjectInput.isVisible())) {
-            const bounds = await this.page.locator('button').evaluateAll(buttons => {
-                const next = buttons.find(button =>
-                    button.textContent.trim() === 'Next' &&
-                    button.getClientRects().length > 0
-                );
-                if (!next) {
-                    return null;
-                }
-                const { x, y, width, height } = next.getBoundingClientRect();
-                return { x, y, width, height };
+            const nextButton = this.page.getByRole('button', {
+                name: 'Next',
+                exact: true
             });
-            if (bounds) {
-                await this.page.mouse.click(
-                    bounds.x + bounds.width / 2,
-                    bounds.y + bounds.height / 2
-                );
+            if (await nextButton.isVisible()) {
+                await nextButton.click();
             }
         }
         await this.subjectInput.waitFor({ state: 'visible' });

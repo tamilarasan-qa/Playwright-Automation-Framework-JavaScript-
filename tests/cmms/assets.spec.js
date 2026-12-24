@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { AssetsPage } = require('../../pages/cmms/AssetsPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS assets', () => {
+test.describe('CMMS assets', { tag: ['@cmms', '@assets', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 120000 });
 
     let assetsPage;
@@ -23,7 +23,7 @@ test.describe('CMMS assets', () => {
         await assetsPage.navigateToAssets();
     });
 
-    test('Displays asset records, live total, and listing headers', async () => {
+    test('Displays asset records, live total, and listing headers', { tag: ['@smoke', '@sanity', '@crossbrowser'] }, async () => {
         await expect(assetsPage.assetsHeading).toContainText(/\d+ assets/);
         await expect(assetsPage.assetTable).toBeVisible();
 
@@ -45,7 +45,7 @@ test.describe('CMMS assets', () => {
             .toBeGreaterThan(1);
     });
 
-    test('Searches for an asset and displays the empty result state for an unknown query', async ({ page }) => {
+    test('Searches for an asset and displays the empty result state for an unknown query', { tag: ['@sanity', '@crossbrowser'] }, async ({ page }) => {
         const query = `pw-no-match-${Date.now()}`;
         await assetsPage.searchAssets(query);
 
@@ -102,7 +102,7 @@ test.describe('CMMS assets', () => {
         await expect(assetsPage.createAssetButton).toBeVisible();
     });
 
-    test('Opens an existing asset edit form without saving changes', async () => {
+    test('Opens an existing asset edit form without saving changes', { tag: ['@sanity'] }, async () => {
         await assetsPage.openFirstAssetDetails();
         await assetsPage.openAssetEditForm();
 
@@ -144,7 +144,7 @@ test.describe('CMMS assets', () => {
         }
     });
 
-    test('Inspects asset create form close behavior without saving', async ({ page }) => {
+    test('Inspects asset create form close behavior without saving', { tag: ['@smoke', '@sanity', '@crossbrowser'] }, async ({ page }) => {
         await assetsPage.openNewAssetForm();
         await expect(assetsPage.assetNameInput).toBeVisible();
         await expect(page.getByRole('button', {
@@ -164,7 +164,7 @@ test.describe('CMMS assets', () => {
 
 });
 
-test('Creates, updates, and deletes a synthetic asset', async () => {
+test('Creates, updates, and deletes a synthetic asset', { tag: ['@cmms', '@assets', '@state-changing'] }, async () => {
     test.skip(
         true,
         'The loaded row action menu exposes Edit and QR Code only; creating a persistent record without a verified cleanup path is unsafe.'

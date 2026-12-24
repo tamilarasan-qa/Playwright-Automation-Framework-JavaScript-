@@ -59,6 +59,14 @@ class MetersPage {
         await this.addMeterButton.click();
         await this.addMeterHeading.waitFor({ state: 'visible' });
     }
+
+    async cancelNewMeterForm() {
+        await this.page.getByRole('button', {
+            name: 'Cancel',
+            exact: true
+        }).click();
+        await this.metersHeading.waitFor({ state: 'visible' });
+    }
 }
 
 module.exports = { MetersPage };

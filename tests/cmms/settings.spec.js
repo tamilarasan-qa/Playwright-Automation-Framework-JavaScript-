@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { SettingsPage } = require('../../pages/cmms/SettingsPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS Settings navigation (read-only)', () => {
+test.describe('CMMS Settings navigation (read-only)', { tag: ['@cmms', '@settings', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 90000 });
 
     let settingsPage;
@@ -30,7 +30,7 @@ test.describe('CMMS Settings navigation (read-only)', () => {
         }
     });
 
-    test('SET001-SET005: verifies login and Settings landing navigation', async () => {
+    test('SET001-SET005: verifies login and Settings landing navigation', { tag: ['@smoke', '@sanity'] }, async () => {
         await expect(settingsPage.dashboardHeading).toBeVisible();
         await settingsPage.navigateToSettings();
         await expect(settingsPage.settingsHeading).toBeVisible();

@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { UsersPage } = require('../../pages/cmms/UsersPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS Users and Teams (read-only)', () => {
+test.describe('CMMS Users and Teams (read-only)', { tag: ['@cmms', '@users', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 90000 });
 
     let usersPage;
@@ -32,7 +32,7 @@ test.describe('CMMS Users and Teams (read-only)', () => {
         }
     });
 
-    test('USR001-USR006: displays Users listing, total count, and columns', async () => {
+    test('USR001-USR006: displays Users listing, total count, and columns', { tag: ['@smoke', '@sanity'] }, async () => {
         await expect(usersPage.heading).toBeVisible();
         await expect(usersPage.usersTab).toHaveAttribute('aria-selected', 'true');
         await expect(usersPage.usersTable).toBeVisible();
@@ -118,9 +118,9 @@ test.describe('CMMS Users and Teams (read-only)', () => {
         await usersPage.navigateToTeams();
         await expect(usersPage.teamsTab).toHaveAttribute('aria-selected', 'true');
         await expect(usersPage.heading).toBeVisible();
-        expect(await usersPage.teamsPanel.getByRole('heading', {
-            level: 3
-        }).count()).toBeGreaterThan(0);
+        await expect(usersPage.teamsPanel).toBeVisible();
+        await expect(usersPage.teamsPanel.getByRole('table')).toBeVisible();
+        expect(await usersPage.teamsPanel.getByRole('row').count()).toBeGreaterThan(1);
 
         await usersPage.navigateBackToUsers();
         await expect(usersPage.usersTab).toHaveAttribute('aria-selected', 'true');

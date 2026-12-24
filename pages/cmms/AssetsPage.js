@@ -26,9 +26,8 @@ class AssetsPage {
             name: 'Select category',
             exact: true
         });
-        this.parentAssetButton = page.getByRole('button', {
-            name: 'Select parent asset',
-            exact: true
+        this.parentAssetButton = page.getByRole('combobox').filter({
+            hasText: 'Select parent asset'
         });
         this.facilitySelector = page.locator(
             'label[for="facId"] + button[role="combobox"]'
@@ -71,14 +70,40 @@ class AssetsPage {
             name: 'Assets',
             exact: true
         }).first().click();
-        await this.waitForAssetRows();
+        await this.waitForAssetListReady();
     }
 
-    async waitForAssetRows() {
-        await this.page.waitForFunction(() =>
-            [...document.querySelectorAll('table tbody tr td:nth-child(2)')]
-                .some((cell) => cell.textContent.trim().length > 0)
-        );
+    async waitForAssetListReady(timeout = 30000) {
+        const readinessHandle = await this.page.waitForFunction(() => {
+            if (/\/login(?:[/?#]|$)/.test(window.location.pathname)) {
+                return 'authenticated';
+            }
+
+            const rows = [...document.querySelectorAll('table tbody tr')];
+            const hasAssetRow = rows.some(row =>
+                [...row.querySelectorAll('td')].some(cell =>
+                    cell.textContent.trim().length > 0
+                )
+            );
+            if (hasAssetRow) {
+                return 'rows';
+            }
+
+            const bodyText = document.body.innerText || '';
+            if (/no\s+(assets|records|results)|0\s+assets/i.test(bodyText)) {
+                return 'empty';
+            }
+
+            const heading = [...document.querySelectorAll('h1')]
+                .find(element => /^All\s*\(\s*0\s+assets/i.test(element.innerText));
+            return heading ? 'empty' : false;
+        }, undefined, { timeout });
+        const state = await readinessHandle.jsonValue();
+        if (state === 'authenticated') {
+            throw new Error(
+                'Authentication redirected to login while waiting for the Assets page.'
+            );
+        }
     }
 
     async openSearch() {
@@ -96,6 +121,7 @@ class AssetsPage {
     async clearSearch() {
         await this.openSearch();
         await this.searchInput.fill('');
+        await this.page.getByRole('table').waitFor({ state: 'visible' });
     }
 
     async openColumnChooser() {
@@ -150,8 +176,21 @@ class AssetsPage {
     }
 
     async openFirstAssetDetails() {
-        await this.assetTable.getByRole('row').nth(1)
-            .getByRole('cell').nth(1).click();
+        const assetButton = this.assetTable.getByRole('row').nth(1)
+            .getByRole('cell').nth(1)
+            .getByRole('button');
+        const editButton = this.page.getByRole('button', {
+            name: 'Edit',
+            exact: true
+        });
+        await assetButton.click();
+        try {
+            await editButton.waitFor({ state: 'visible', timeout: 15000 });
+        } catch {
+            await assetButton.waitFor({ state: 'visible', timeout: 15000 });
+            await assetButton.click();
+            await editButton.waitFor({ state: 'visible', timeout: 60000 });
+        }
     }
 
     async openAssetEditForm() {
@@ -163,6 +202,14 @@ class AssetsPage {
 
     async cancelAssetEdit() {
         await this.cancelEditButton.click();
+    }
+
+    async cancelCreateAsset() {
+        await this.page.getByRole('button', {
+            name: 'Assets',
+            exact: true
+        }).first().click();
+        await this.assetTable.waitFor({ state: 'visible' });
     }
 }
 

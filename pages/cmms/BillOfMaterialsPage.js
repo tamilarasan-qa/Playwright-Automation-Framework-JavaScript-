@@ -34,8 +34,14 @@ class BillOfMaterialsPage {
             name: '* Quantity',
             exact: true
         });
-        this.assetCombobox = this.createDialog.getByRole('combobox').nth(0);
-        this.partCombobox = this.createDialog.getByRole('combobox').nth(1);
+        this.assetCombobox = this.createDialog.getByRole('button', {
+            name: 'Select asset',
+            exact: true
+        });
+        this.partCombobox = this.createDialog.getByRole('button', {
+            name: 'Select part',
+            exact: true
+        });
         this.addPartButton = page.getByRole('button', {
             name: 'Add Part',
             exact: true

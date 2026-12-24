@@ -2,11 +2,11 @@ class PartsPage {
     constructor(page) {
         this.page = page;
         this.partsHeading = page.getByRole('heading', {
-            name: /^Parts \(\d+ records\)$/
+            name: /^Spare Parts \(\d+ records\)$/
         });
         this.partsTable = page.getByRole('table');
         this.searchButton = page.locator('button:has(svg.lucide-search)').first();
-        this.searchInput = page.getByPlaceholder('Search parts...');
+        this.searchInput = page.getByPlaceholder('Search name or SKU...');
         this.chooseColumnsButton = page.locator(
             'button:has(svg.lucide-columns2)'
         ).first();
@@ -28,12 +28,14 @@ class PartsPage {
             exact: true
         });
         this.addPartHeading = page.getByRole('heading', {
-            name: 'Add New Part',
+            name: 'Add Part',
             exact: true
         });
-        this.partNameInput = page.getByPlaceholder('Enter part name');
-        this.categoryInput = page.getByLabel('Category', { exact: true });
+        this.partNameInput = page.getByLabel('Part Name', { exact: false });
+        this.skuInput = page.getByPlaceholder('Enter or search SKU');
+        this.categoryInput = page.getByRole('combobox', { name: 'Category', exact: true });
         this.typeInput = page.getByPlaceholder('Enter type');
+        this.unitInput = page.getByRole('combobox', { name: 'Unit of Measure', exact: true });
         this.countInput = page.getByRole('spinbutton', {
             name: 'Count',
             exact: true
@@ -56,7 +58,7 @@ class PartsPage {
             name: 'Create Part',
             exact: true
         });
-        this.facilitySelector = page.getByRole('combobox').last();
+        this.facilitySelector = page.getByRole('radio').first();
         this.itemsPerPageSelector = page.getByRole('combobox').last();
         this.previousPageButton = page.getByRole('button', {
             name: 'Previous',
@@ -70,7 +72,7 @@ class PartsPage {
 
     async navigateToParts() {
         await this.page.getByRole('button', {
-            name: 'Parts',
+            name: 'Spare Parts',
             exact: true
         }).first().click();
         await this.partsHeading.waitFor({ state: 'visible' });
@@ -105,9 +107,13 @@ class PartsPage {
     }
 
     async navigateToManufacturerStep() {
+        await this.skuInput.fill(`PW-${Date.now()}`);
         await this.partNameInput.fill(`pw-inspection-part-${Date.now()}`);
-        await this.categoryInput.fill('Synthetic test category');
         await this.typeInput.fill('Synthetic test type');
+        await this.categoryInput.click();
+        await this.page.getByRole('option').first().click();
+        await this.unitInput.click();
+        await this.page.getByRole('option').first().click();
         await this.countInput.fill('1');
         await this.thresholdCountInput.fill('0');
         await this.costPerPieceInput.fill('0');

@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { ChecklistsPage } = require('../../pages/cmms/ChecklistsPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS checklists', () => {
+test.describe('CMMS checklists', { tag: ['@cmms', '@checklists', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 90000 });
 
     let checklistsPage;
@@ -27,7 +27,7 @@ test.describe('CMMS checklists', () => {
         await checklistListResponse;
     });
 
-    test('Displays checklist information, table columns, and first-page controls', async () => {
+    test('Displays checklist information, table columns, and first-page controls', { tag: ['@smoke', '@sanity'] }, async () => {
         await expect(checklistsPage.checklistsHeading).toContainText(/\(\d+\)/);
         await expect(checklistsPage.description).toBeVisible();
         await expect(checklistsPage.checklistsTable).toBeVisible();

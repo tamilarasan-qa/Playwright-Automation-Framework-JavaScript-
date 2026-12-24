@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { EscalationMatrixPage } = require('../../pages/cmms/EscalationMatrixPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS Escalation Rules (read-only)', () => {
+test.describe('CMMS Escalation Rules (read-only)', { tag: ['@cmms', '@escalationmatrix', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 90000 });
 
     let escalationPage;
@@ -35,7 +35,7 @@ test.describe('CMMS Escalation Rules (read-only)', () => {
         }
     });
 
-    test('ESC001-ESC006: verifies Escalation Rules listing and navigation', async ({ page }) => {
+    test('ESC001-ESC006: verifies Escalation Rules listing and navigation', { tag: ['@smoke', '@sanity'] }, async ({ page }) => {
         await expect(escalationPage.heading).toBeVisible();
         await expect(escalationPage.description).toBeVisible();
         await expect(escalationPage.rulesTable).toBeVisible();

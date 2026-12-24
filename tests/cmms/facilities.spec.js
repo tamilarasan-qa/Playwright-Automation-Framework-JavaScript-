@@ -3,7 +3,7 @@ const { LoginPage } = require('../../pages/cmms/LoginPage');
 const { FacilitiesPage } = require('../../pages/cmms/FacilitiesPage');
 const testData = require('../../test-data/cmms/cmms-test-data');
 
-test.describe('CMMS Facilities (read-only)', () => {
+test.describe('CMMS Facilities (read-only)', { tag: ['@cmms', '@facilities', '@readonly', '@regression'] }, () => {
     test.describe.configure({ timeout: 90000 });
 
     let facilitiesPage;
@@ -32,7 +32,7 @@ test.describe('CMMS Facilities (read-only)', () => {
         }
     });
 
-    test('FAC001-FAC008: verifies Facilities card view and records', async () => {
+    test('FAC001-FAC008: verifies Facilities card view and records', { tag: ['@smoke', '@sanity'] }, async () => {
         await expect(facilitiesPage.heading).toBeVisible();
         await expect(facilitiesPage.page.getByText(
             'Manage your facilities and their shift schedules',
